@@ -7,7 +7,6 @@ import { MailerModule } from '@nestjs-modules/mailer';
 
 @Module({
   imports: [
-    AiModule,
     ConfigModule.forRoot({
       isGlobal: true,
       envFilePath: '.env',
@@ -29,8 +28,10 @@ import { MailerModule } from '@nestjs-modules/mailer';
         },
       }),
     }),
+    AiModule,
   ],
   controllers: [AppController],
   providers: [AppService],
+  exports: [MailerModule],
 })
 export class AppModule {}
