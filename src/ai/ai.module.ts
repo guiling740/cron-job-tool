@@ -316,7 +316,7 @@ import { UsersService } from 'src/users/users.service';
           {
             name: 'db_users_crud',
             description:
-              '对数据库 users 表执行增删改查操作。通过 action 字段选择 create/list/get/update/delete，并按需提供 id、name、email 等参数。',
+              '数据库用户表的增删改查工具。action 参数说明：create=创建新用户(需提供name和email)、list=列出所有用户、get=查询单个用户(需提供id)、update=更新用户(需提供id，可选name/email)、delete=删除用户(需提供id)。当用户要求添加、创建、新增用户时，请使用 create 操作。',
             schema: dbUsersCrudArgsSchema,
           },
         );

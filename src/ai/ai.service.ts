@@ -37,9 +37,18 @@ export class AiService {
   async runChain(query: string): Promise<string> {
     const messages: BaseMessage[] = [
       new SystemMessage(
-        `你是一个智能助手，可以在需要时调用工具（如 query_user）来查询用户信息，再用结果回答用户的问题,
-        你也可以调用其他工具（如 send_mail）来发送邮件，
-        或者调用其他工具（如 web_search）来搜索互联网，或者调用其他工具（如 db_users_crud）来操作数据库。`,
+        `你是一个智能助手，可以使用以下工具：
+        1. query_user: 查询用户信息（需要用户ID）
+        2. send_mail: 发送电子邮件
+        3. web_search: 搜索互联网
+        4. db_users_crud: 对数据库用户表进行增删改查操作
+           - create: 创建新用户（需要 name 和 email）
+           - list: 列出所有用户
+           - get: 查询单个用户（需要 id）
+           - update: 更新用户信息（需要 id，可选 name/email）
+           - delete: 删除用户（需要 id）
+        
+        当用户要求添加、创建、新增用户时，请使用 db_users_crud 工具的 create 操作。`,
       ),
       new HumanMessage(query),
     ];
@@ -84,30 +93,30 @@ export class AiService {
               content: result,
             }),
           );
-        }else if (toolName === 'web_search') {
-            const result = await this.webSearchTool.invoke(
-              toolCall.args as Record<string, unknown>,
-            );
-  
-            messages.push(
-              new ToolMessage({
-                tool_call_id: toolCallId,
-                name: toolName,
-                content: result,
-              }),
-            );
-        }else if (toolName === 'db_users_crud') {
-            const result = await this.dbUsersCrudTool.invoke(
-              toolCall.args as Record<string, unknown>,
-            );
-  
-            messages.push(
-              new ToolMessage({
-                tool_call_id: toolCallId,
-                name: toolName,
-                content: result,
-              }),
-            );
+        } else if (toolName === 'web_search') {
+          const result = await this.webSearchTool.invoke(
+            toolCall.args as Record<string, unknown>,
+          );
+
+          messages.push(
+            new ToolMessage({
+              tool_call_id: toolCallId,
+              name: toolName,
+              content: result,
+            }),
+          );
+        } else if (toolName === 'db_users_crud') {
+          const result = await this.dbUsersCrudTool.invoke(
+            toolCall.args as Record<string, unknown>,
+          );
+
+          messages.push(
+            new ToolMessage({
+              tool_call_id: toolCallId,
+              name: toolName,
+              content: result,
+            }),
+          );
         }
       }
     }
@@ -115,7 +124,18 @@ export class AiService {
   async *runChainStream(query: string): AsyncIterable<string> {
     const messages: BaseMessage[] = [
       new SystemMessage(
-        '你是一个智能助手，可以在需要时调用工具（如 query_user）来查询用户信息，再用结果回答用户的问题。',
+        `你是一个智能助手，可以使用以下工具：
+        1. query_user: 查询用户信息（需要用户ID）
+        2. send_mail: 发送电子邮件
+        3. web_search: 搜索互联网
+        4. db_users_crud: 对数据库用户表进行增删改查操作
+           - create: 创建新用户（需要 name 和 email）
+           - list: 列出所有用户
+           - get: 查询单个用户（需要 id）
+           - update: 更新用户信息（需要 id，可选 name/email）
+           - delete: 删除用户（需要 id）
+        
+        当用户要求添加、创建、新增用户时，请使用 db_users_crud 工具的 create 操作。`,
       ),
       new HumanMessage(query),
     ];
@@ -154,13 +174,51 @@ export class AiService {
       }
 
       // 有工具调用：本轮我们不再额外输出内容，而是执行工具，生成 ToolMessage，进入下一轮
+      // 依次执行本轮需要调用的所有工具
       for (const toolCall of toolCalls) {
         const toolCallId = toolCall.id || '';
         const toolName = toolCall.name;
 
         if (toolName === 'query_user') {
-          const args = queryUserArgsSchema.parse(toolCall.args);
-          const result = await this.queryUserTool.invoke(args);
+          const result = await this.queryUserTool.invoke(
+            toolCall.args as Record<string, unknown>,
+          );
+
+          messages.push(
+            new ToolMessage({
+              tool_call_id: toolCallId,
+              name: toolName,
+              content: result,
+            }),
+          );
+        } else if (toolName === 'send_mail') {
+          const result = await this.sendMailTool.invoke(
+            toolCall.args as Record<string, unknown>,
+          );
+
+          messages.push(
+            new ToolMessage({
+              tool_call_id: toolCallId,
+              name: toolName,
+              content: result,
+            }),
+          );
+        } else if (toolName === 'web_search') {
+          const result = await this.webSearchTool.invoke(
+            toolCall.args as Record<string, unknown>,
+          );
+
+          messages.push(
+            new ToolMessage({
+              tool_call_id: toolCallId,
+              name: toolName,
+              content: result,
+            }),
+          );
+        } else if (toolName === 'db_users_crud') {
+          const result = await this.dbUsersCrudTool.invoke(
+            toolCall.args as Record<string, unknown>,
+          );
 
           messages.push(
             new ToolMessage({
