@@ -12,12 +12,14 @@ import { UsersModule } from 'src/users/users.module';
 import { UsersService } from 'src/users/users.service';
 import { JobService } from 'src/job/job.service';
 import { JobModule } from 'src/job/job.module';
+import { JobAgentService } from './job-agent.service';
 
 @Module({
   imports: [MailerModule, UsersModule, JobModule],
   controllers: [AiController],
   providers: [
     AiService,
+    JobAgentService,
     UserService,
     {
       provide: 'CHAT_MODEL',
@@ -421,7 +423,7 @@ import { JobModule } from 'src/job/job.module';
 
                 if (type === 'at') {
                   if (!at) return 'type=at 时需要提供 at（ISO 时间字符串）。';
-                  const date = newDate(at);
+                  const date = new Date(at);
                   if (Number.isNaN(date.getTime())) {
                     return 'type=at 的 at 不是合法的 ISO 时间字符串。';
                   }
@@ -456,5 +458,6 @@ import { JobModule } from 'src/job/job.module';
       inject: [JobService],
     },
   ],
+  exports: [JobAgentService],
 })
 export class AiModule { }
